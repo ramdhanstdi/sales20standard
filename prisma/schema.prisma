@@ -1,0 +1,42 @@
+// This is your Prisma schema file for PostgreSQL
+// Learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Car model - represents individual cars in the inventory
+model Car {
+  id          Int      @id @default(autoincrement())
+  modelName   String   @db.VarChar(255)
+  category    String   @db.VarChar(100) // e.g., SUV, MPV, Sedan, Hatchback
+  price       String   @db.VarChar(100) // Store as string for flexibility (e.g., "Starting from 250M")
+  images      String[] // Array of image URLs for product gallery
+  videoUrl    String   @db.VarChar(255) // YouTube embed ID (e.g., "dQw4w9WgXcQ")
+  specs       String   @db.Text // JSON string containing specifications
+  promoText   String?  @db.Text // Optional promotional text
+  isFeatured  Boolean  @default(false) // Flag for featured car on homepage
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([isFeatured])
+}
+
+// SalesProfile model - single row containing salesperson information
+// This uses a singleton pattern - only one record should exist
+model SalesProfile {
+  id               Int      @id @default(1)
+  name             String   @db.VarChar(255)
+  whatsapp         String   @db.VarChar(20)
+  photoUrl         String   @db.Text
+  position         String   @db.VarChar(100)
+  whatsappMessage  String   @db.Text @default("Halo! Saya tertarik dengan {model} seharga {harga}. Bisa minta info lebih detail dan simulasi kredit?")
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
